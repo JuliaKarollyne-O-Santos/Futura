@@ -1,9 +1,9 @@
-# <img src="public/futura-f.png" width="35" height="65" style="margin-right:3px;"/>utura EaD
+# <img src="public/futura-f.png" width="35" height="65" style="margin-right:3px;"/>utura
 
 <!-- A imagem acima substitui a letra "F" do nome. Salve o arquivo da letra em public/futura-f.png
      (ou troque o caminho no src). Ajuste width e height se a imagem tiver outra proporção. -->
 
-Futura EaD é uma plataforma de ensino a distância em que o aluno se matricula em cursos, assiste às aulas no próprio ritmo, faz atividades corrigidas automaticamente e recebe um certificado em PDF ao concluir.
+Futura é uma plataforma de ensino a distância em que o aluno se matricula em cursos, assiste às aulas no próprio ritmo, faz atividades corrigidas automaticamente e recebe um certificado em PDF ao concluir.
 Os professores criam os cursos, organizam o conteúdo em módulos e aulas e cadastram as atividades. Depois disso, a plataforma funciona sozinha, 24 horas por dia.
 
 O mascote da plataforma é o **Otto**, um polvo que acompanha o aluno em toda a jornada: dá as boas-vindas, comemora cada aula concluída e entrega o certificado no final.
@@ -14,7 +14,7 @@ Oferecer uma forma simples e acessível de estudar a distância, com conteúdo o
 
 ## Objetivos de Desenvolvimento Sustentável (ODS)
 
-O Futura EaD está alinhado aos seguintes Objetivos de Desenvolvimento Sustentável da ONU:
+A Futura está alinhada aos seguintes Objetivos de Desenvolvimento Sustentável da ONU:
 
 * **ODS 4 – Educação de Qualidade:** amplia o acesso a cursos com conteúdo estruturado, avaliação e certificação.
 * **ODS 8 – Trabalho Decente e Crescimento Econômico:** permite que as pessoas desenvolvam habilidades profissionais no próprio tempo.
@@ -128,6 +128,21 @@ futura-ead/
 ├── docs/                 # Diagramas e relatório
 └── public/               # Imagens e ícones
 ```
+
+## Dados temporários (antes do banco)
+
+Enquanto o Supabase não está conectado, o site já funciona de ponta a ponta com dados locais:
+
+* `src/lib/catalogo.ts`: cursos, módulos, aulas, atividades, questões e alternativas de exemplo. Para usar o banco, troque as funções do fim do arquivo (`listarCursos`, `buscarCurso`, `filtrarCursos`) por consultas às tabelas.
+* `src/lib/banco-local.ts`: usuários, sessão, matrículas, progresso, tentativas, certificados, mensagens de contato e propostas de professor, guardados no `localStorage` do navegador. Para usar o banco, reescreva as funções exportadas (`cadastrar`, `entrar`, `matricular`, `concluirAula`, `registrarTentativa`, `validarCertificado`…) com o Supabase. As telas só usam essas funções e o hook `useBanco()`.
+* `src/lib/certificado-pdf.ts`: gera o certificado em PDF com o pdf-lib.
+
+Para testar a validação sem concluir um curso, use o código `FUT-DEMO-2026` em **Validar certificado**.
+
+Dependem do Supabase Auth e ficam prontos quando o banco for conectado (os pontos a trocar estão comentados em `banco-local.ts`):
+
+* **Entrar com Google ou Facebook:** hoje os botões avisam que o recurso será liberado com o banco.
+* **Esqueci minha senha:** sem envio de e-mail, o código de 6 números aparece na própria tela ("modo de teste").
 
 ## Modelo de Dados
 

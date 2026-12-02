@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+/* Identidade visual da Futura.
+   Use nas classes do Tailwind: bg-primaria, text-secundaria, bg-detalhes, text-tinta etc. */
+@theme {
+  --color-primaria: #0058b4;
+  --color-secundaria: #9640dd;
+  --color-detalhes: #ffa215;
+  --color-detalhes-claro: #ffb444;
+  --color-fundo: #fcfcfc;
+  --color-cinza: #3a3a3f;
+  --color-cinza-topo: #2c2c32;
+  --color-tinta: #1e1b2e;
+  --color-tinta-suave: #55526a;
+  --color-borda: #ebe9f1;
+}
+
+/* A fonte Inter vem do next/font (layout.tsx) */
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-fundo);
+  color: var(--color-tinta);
+}
+
+/* Contorno visível para quem navega pelo teclado */
+:focus-visible {
+  outline: 3px solid var(--color-detalhes);
+  outline-offset: 3px;
+}
+
+/* Animação de entrada ao rolar a página (componente Aparecer) */
+[data-aparecer] {
+  opacity: 0;
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+}
+[data-aparecer="baixo"] {
+  transform: translateY(32px);
+}
+[data-aparecer="esquerda"] {
+  transform: translateX(-40px);
+}
+[data-aparecer="direita"] {
+  transform: translateX(40px);
+}
+[data-aparecer][data-visivel],
+[data-aparecer="nada"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Linha do tempo do "Como funciona": a linha se desenha para a direita
+   e cada passo entra quando ela chega nele (o atraso de cada passo vem do componente) */
+.linha-tempo-traco {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.8s linear;
+}
+.linha-tempo-passo {
+  opacity: 0;
+  transform: translateX(-28px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+}
+.linha-tempo-numero {
+  transform: scale(0.3);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+[data-visivel] .linha-tempo-traco,
+[data-visivel] .linha-tempo-numero {
+  transform: scale(1);
+}
+[data-visivel] .linha-tempo-passo {
+  opacity: 1;
+  transform: none;
+}
+
+/* A navbar fica fixa no topo: ao ir para uma seção (#sobre, #como-funciona), para logo abaixo dela */
+section[id] {
+  scroll-margin-top: 96px;
+}
+
+/* ===== Preferências da página /acessibilidade (atributos colocados no <html>) ===== */
+
+/* Tamanho do texto: o Tailwind usa rem, então tudo cresce junto */
+html[data-fonte="grande"] {
+  font-size: 112.5%;
+}
+html[data-fonte="maior"] {
+  font-size: 125%;
+}
+
+/* Alto contraste: textos mais escuros e bordas mais marcadas */
+html[data-contraste="alto"] {
+  --color-tinta: #000000;
+  --color-tinta-suave: #1e1b2e;
+  --color-borda: #6b6880;
+  --color-primaria: #00438a;
+  --color-secundaria: #6d1fb0;
+}
+html[data-contraste="alto"] body {
+  background: #ffffff;
+}
+
+/* Links sublinhados */
+html[data-links="sublinhado"] a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Animações desligadas */
+html[data-movimento="reduzido"] {
+  scroll-behavior: auto;
+}
+html[data-movimento="reduzido"] *,
+html[data-movimento="reduzido"] *::before,
+html[data-movimento="reduzido"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-movimento="reduzido"] [data-aparecer],
+html[data-movimento="reduzido"] .linha-tempo-traco,
+html[data-movimento="reduzido"] .linha-tempo-passo,
+html[data-movimento="reduzido"] .linha-tempo-numero {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  [data-aparecer],
+  .linha-tempo-traco,
+  .linha-tempo-passo,
+  .linha-tempo-numero {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
