@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Send } from "lucide-react";
 import { Aviso, Campo, CampoSelecao, CampoTexto, botaoPrimario } from "@/components/ui/formulario";
-import { enviarMensagem, useSessao } from "@/lib/banco-local";
+import { enviarMensagem, useSessao } from "@/lib/banco";
 
 const assuntos = ["Dúvida sobre um curso", "Problema técnico", "Certificado", "Minha conta", "Sugestão", "Outro"];
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -23,6 +23,8 @@ export default function FormContato() {
   };
   const [erros, setErros] = useState<Erros>({});
   const [enviada, setEnviada] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [falha, setFalha] = useState("");
 
   const mudar =
     (campo: keyof Dados) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -31,7 +33,7 @@ export default function FormContato() {
       setEnviada(false);
     };
 
-  const enviar = (ev: React.FormEvent<HTMLFormElement>) => {
+  const enviar = async (ev: React.FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
     const e: Erros = {};
     if (dados.nome.trim().length < 2) e.nome = "Digite seu nome.";
@@ -44,14 +46,22 @@ export default function FormContato() {
       ev.currentTarget.querySelector<HTMLElement>(`#${primeiro}`)?.focus();
       return;
     }
-    enviarMensagem({
-      nome: dados.nome.trim(),
-      email: dados.email.trim(),
-      assunto: dados.assunto,
-      mensagem: dados.mensagem.trim(),
-    });
-    setEnviada(true);
-    setEditado({ nome: dados.nome, email: dados.email });
+    setFalha("");
+    setEnviando(true);
+    try {
+      await enviarMensagem({
+        nome: dados.nome.trim(),
+        email: dados.email.trim(),
+        assunto: dados.assunto,
+        mensagem: dados.mensagem.trim(),
+      });
+      setEnviada(true);
+      setEditado({ nome: dados.nome, email: dados.email });
+    } catch (err) {
+      setFalha(err instanceof Error ? err.message : "Não foi possível enviar a mensagem.");
+    } finally {
+      setEnviando(false);
+    }
   };
 
   return (
@@ -102,7 +112,9 @@ export default function FormContato() {
         dica={`${dados.mensagem.length}/2000 caracteres`}
       />
 
-      <button type="submit" className={botaoPrimario}>
+      {falha && <Aviso tipo="erro">{falha}</Aviso>}
+
+      <button type="submit" disabled={enviando} className={botaoPrimario}>
         <Send className="h-4.5 w-4.5" aria-hidden="true" />
         Enviar mensagem
       </button>

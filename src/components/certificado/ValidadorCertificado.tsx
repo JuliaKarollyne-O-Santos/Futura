@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CircleX, ShieldCheck } from "lucide-react";
 import Carregando from "@/components/ui/Carregando";
 import { botaoPrimario, classeEntrada } from "@/components/ui/formulario";
-import { useBanco, validarCertificado } from "@/lib/banco-local";
+import { validarCertificado, type Certificado } from "@/lib/banco";
 import { formatarData } from "@/lib/progresso";
 
 export default function ValidadorCertificado() {
@@ -13,7 +13,6 @@ export default function ValidadorCertificado() {
   const router = useRouter();
   const caminho = usePathname();
   const codigo = (params.get("codigo") ?? "").trim().toUpperCase();
-  const banco = useBanco(); // espera o navegador ser lido antes de procurar o código
 
   return (
     <div>
@@ -26,8 +25,7 @@ export default function ValidadorCertificado() {
         }}
       />
       <div className="mt-6" aria-live="polite">
-        {codigo && !banco && <Carregando texto="Procurando certificado…" />}
-        {codigo && banco && <Resultado codigo={codigo} />}
+        {codigo && <Resultado key={codigo} codigo={codigo} />}
       </div>
     </div>
   );
@@ -83,7 +81,16 @@ function FormCodigo({ inicial, aoValidar }: { inicial: string; aoValidar: (codig
 }
 
 function Resultado({ codigo }: { codigo: string }) {
-  const cert = validarCertificado(codigo);
+  // undefined = ainda procurando
+  const [cert, setCert] = useState<Certificado | null | undefined>(undefined);
+  const [falha, setFalha] = useState("");
+
+  useEffect(() => {
+    validarCertificado(codigo).then(setCert, (e: Error) => setFalha(e.message));
+  }, [codigo]);
+
+  if (falha) return <p role="alert" className="font-medium text-red-600">{falha}</p>;
+  if (cert === undefined) return <Carregando texto="Procurando certificado…" />;
 
   if (!cert) {
     return (

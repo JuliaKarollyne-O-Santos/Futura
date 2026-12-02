@@ -7,7 +7,7 @@ import AvisoConclusao from "@/components/cursos/AvisoConclusao";
 import ExigirMatricula from "@/components/cursos/ExigirMatricula";
 import NavegacaoCurso from "@/components/cursos/NavegacaoCurso";
 import { Aviso, botaoPrimario, botaoSecundario } from "@/components/ui/formulario";
-import { registrarTentativa, type ProgressoAtividade } from "@/lib/banco-local";
+import { avisarErro, registrarTentativa, type ProgressoAtividade } from "@/lib/banco";
 import { formatarData, formatarNota } from "@/lib/progresso";
 import type { Atividade, CursoCompleto } from "@/types/curso";
 
@@ -127,20 +127,28 @@ function Formulario({
   const [respostas, setRespostas] = useState<Record<number, number>>({});
   const [resultado, setResultado] = useState<ProgressoAtividade | null>(null);
   const [faltando, setFaltando] = useState(false);
+  const [enviando, setEnviando] = useState(false);
   // Muda a cada "Refazer" para o formulário recomeçar limpo
   const [refazer, setRefazer] = useState(0);
 
   const respondidas = Object.keys(respostas).length;
   const total = atividade.questoes.length;
 
-  const enviar = (e: React.FormEvent) => {
+  const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (respondidas < total) {
       setFaltando(true);
       return;
     }
-    setResultado(registrarTentativa(curso.id, atividade.id, respostas));
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setEnviando(true);
+    try {
+      setResultado(await registrarTentativa(curso.id, atividade.id, respostas));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (erro) {
+      avisarErro(erro);
+    } finally {
+      setEnviando(false);
+    }
   };
 
   const aprovado = resultado ? resultado.nota >= atividade.nota_minima : false;
@@ -240,8 +248,8 @@ function Formulario({
       <div className="flex flex-wrap items-center gap-3">
         {!resultado ? (
           <>
-            <button type="submit" className={botaoPrimario}>
-              Enviar respostas
+            <button type="submit" disabled={enviando} className={botaoPrimario}>
+              {enviando ? "Corrigindo…" : "Enviar respostas"}
             </button>
             <span className="text-sm text-tinta-suave">
               {respondidas} de {total} respondidas

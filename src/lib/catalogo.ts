@@ -10,9 +10,8 @@ import type {
 
 // =====================================================================================
 // CATÁLOGO DE EXEMPLO
-// Enquanto o banco não está conectado, os cursos, módulos, aulas e atividades vêm daqui.
-// Quando o Supabase estiver pronto, troque as funções do fim do arquivo (listarCursos,
-// buscarCurso etc.) por consultas às tabelas; as telas só usam essas funções.
+// Os cursos, módulos, aulas e atividades mostrados no site vêm daqui. Depois de mudar este
+// arquivo, rode `npm run banco` para copiar o conteúdo para o banco no Neon.
 // =====================================================================================
 
 // Formato curto para escrever o conteúdo. Os ids são gerados em montarCurso().

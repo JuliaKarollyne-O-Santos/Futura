@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import BotoesSociais from "@/components/conta/BotoesSociais";
 import CampoSenha from "@/components/conta/CampoSenha";
 import { Aviso, Campo, botaoPrimario } from "@/components/ui/formulario";
-import { entrar, sair, useSessao } from "@/lib/banco-local";
+import { entrar, sair, useSessao } from "@/lib/banco";
 import { comVoltar, destinoSeguro } from "@/lib/destino";
 
 export default function FormLogin() {

@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { PartyPopper } from "lucide-react";
-import { Campo, CampoSelecao, CampoTexto, botaoPrimario } from "@/components/ui/formulario";
-import { enviarCandidatura } from "@/lib/banco-local";
+import { Aviso, Campo, CampoSelecao, CampoTexto, botaoPrimario } from "@/components/ui/formulario";
+import { enviarCandidatura } from "@/lib/banco";
 import { areas } from "@/lib/catalogo";
 
 type Dados = { nome: string; email: string; area: string; experiencia: string; proposta: string; link: string };
@@ -16,6 +16,8 @@ export default function FormCandidatura() {
   const [dados, setDados] = useState<Dados>(vazio);
   const [erros, setErros] = useState<Erros>({});
   const [enviado, setEnviado] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [falha, setFalha] = useState("");
 
   const mudar =
     (campo: keyof Dados) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -23,7 +25,7 @@ export default function FormCandidatura() {
       setErros((er) => ({ ...er, [campo]: undefined }));
     };
 
-  const enviar = (ev: React.FormEvent<HTMLFormElement>) => {
+  const enviar = async (ev: React.FormEvent<HTMLFormElement>) => {
     ev.preventDefault();
     const e: Erros = {};
     if (dados.nome.trim().length < 3) e.nome = "Digite seu nome.";
@@ -38,16 +40,24 @@ export default function FormCandidatura() {
       ev.currentTarget.querySelector<HTMLElement>(`#${primeiro}`)?.focus();
       return;
     }
-    enviarCandidatura({
-      nome: dados.nome.trim(),
-      email: dados.email.trim(),
-      area: dados.area,
-      experiencia: dados.experiencia.trim(),
-      proposta: dados.proposta.trim(),
-      link: dados.link.trim(),
-    });
-    setEnviado(dados.nome.trim().split(" ")[0]);
-    setDados(vazio);
+    setFalha("");
+    setEnviando(true);
+    try {
+      await enviarCandidatura({
+        nome: dados.nome.trim(),
+        email: dados.email.trim(),
+        area: dados.area,
+        experiencia: dados.experiencia.trim(),
+        proposta: dados.proposta.trim(),
+        link: dados.link.trim(),
+      });
+      setEnviado(dados.nome.trim().split(" ")[0]);
+      setDados(vazio);
+    } catch (err) {
+      setFalha(err instanceof Error ? err.message : "Não foi possível enviar a proposta.");
+    } finally {
+      setEnviando(false);
+    }
   };
 
   if (enviado) {
@@ -133,7 +143,9 @@ export default function FormCandidatura() {
         erro={erros.link}
       />
 
-      <button type="submit" className={botaoPrimario}>
+      {falha && <Aviso tipo="erro">{falha}</Aviso>}
+
+      <button type="submit" disabled={enviando} className={botaoPrimario}>
         Enviar proposta
       </button>
     </form>

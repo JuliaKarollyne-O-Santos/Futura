@@ -8,7 +8,7 @@ import CursoCard, { visualCategoria } from "@/components/inicio/CursoCard";
 import CabecalhoPagina from "@/components/ui/CabecalhoPagina";
 import ExigirLogin from "@/components/ui/ExigirLogin";
 import { botaoSecundario } from "@/components/ui/formulario";
-import { cancelarMatricula, useBanco, type Usuario } from "@/lib/banco-local";
+import { avisarErro, cancelarMatricula, useBanco, type Usuario } from "@/lib/banco";
 import { buscarCurso, listarCursos } from "@/lib/catalogo";
 import { calcularProgresso, formatarData } from "@/lib/progresso";
 
@@ -123,7 +123,7 @@ function Painel({ usuario }: { usuario: Usuario }) {
                             type="button"
                             onClick={() => {
                               if (confirm(`Sair do curso "${curso.nome}"? Seu progresso fica guardado se você voltar.`)) {
-                                cancelarMatricula(curso.id);
+                                cancelarMatricula(curso.id).catch(avisarErro);
                               }
                             }}
                             className="text-[13px] font-semibold text-tinta-suave hover:text-red-600 hover:underline"

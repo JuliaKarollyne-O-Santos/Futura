@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Award, BookOpen, ChevronDown, LogOut, Menu, Search, X } from "lucide-react";
 import { linksApoio, menu } from "@/components/inicio/menu-dados";
-import { sair, useSessao } from "@/lib/banco-local";
+import { sair, useSessao } from "@/lib/banco";
 
 // Lado direito da navbar: busca, entrar/criar conta (ou o menu do aluno logado) e o menu do celular
 export default function AcoesUsuario() {

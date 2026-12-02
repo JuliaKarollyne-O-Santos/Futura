@@ -8,7 +8,7 @@ import AbasAluno from "@/components/aluno/AbasAluno";
 import CabecalhoPagina from "@/components/ui/CabecalhoPagina";
 import ExigirLogin from "@/components/ui/ExigirLogin";
 import { botaoSecundario } from "@/components/ui/formulario";
-import { useBanco, type Certificado, type Usuario } from "@/lib/banco-local";
+import { useBanco, type Certificado, type Usuario } from "@/lib/banco";
 import { baixarCertificado } from "@/lib/certificado-pdf";
 import { formatarData } from "@/lib/progresso";
 

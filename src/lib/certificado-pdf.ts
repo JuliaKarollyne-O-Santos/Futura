@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
-import type { Certificado } from "@/lib/banco-local";
+import type { Certificado } from "@/lib/banco";
 
 // Gera o certificado em PDF no navegador (A4 deitado), com as cores da Futura.
 // Quando o banco estiver conectado, esta mesma função pode rodar no servidor e o PDF

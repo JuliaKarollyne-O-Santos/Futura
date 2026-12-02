@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Lock } from "lucide-react";
 import Carregando from "@/components/ui/Carregando";
-import { useSessao, type Usuario } from "@/lib/banco-local";
+import { useSessao, type Usuario } from "@/lib/banco";
 
 // Mostra o conteúdo só para quem está logado. Quem não está é levado ao login
 // e, depois de entrar, volta para a página em que estava.

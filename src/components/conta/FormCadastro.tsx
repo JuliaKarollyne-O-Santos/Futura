@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import BotoesSociais from "@/components/conta/BotoesSociais";
 import CampoSenha from "@/components/conta/CampoSenha";
 import { Aviso, Campo, botaoPrimario } from "@/components/ui/formulario";
-import { cadastrar } from "@/lib/banco-local";
+import { cadastrar } from "@/lib/banco";
 import { cpfValido, formatarCpf } from "@/lib/cpf";
 import { comVoltar, destinoSeguro } from "@/lib/destino";
 

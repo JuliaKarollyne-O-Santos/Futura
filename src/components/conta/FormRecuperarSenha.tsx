@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { KeyRound, MailCheck } from "lucide-react";
 import CampoSenha from "@/components/conta/CampoSenha";
 import { Aviso, Campo, botaoPrimario } from "@/components/ui/formulario";
-import { redefinirSenha, solicitarRecuperacao } from "@/lib/banco-local";
+import { redefinirSenha, solicitarRecuperacao } from "@/lib/banco";
 import { comVoltar, destinoSeguro } from "@/lib/destino";
 
 // Passo 1: a pessoa informa o e-mail. Passo 2: digita o código recebido e a senha nova.
@@ -22,7 +22,7 @@ export default function FormRecuperarSenha() {
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
 
-  const pedirCodigo = (e: React.FormEvent) => {
+  const pedirCodigo = async (e: React.FormEvent) => {
     e.preventDefault();
     setErro("");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -30,10 +30,13 @@ export default function FormRecuperarSenha() {
       return;
     }
     try {
-      setCodigoTeste(solicitarRecuperacao(email));
+      setEnviando(true);
+      setCodigoTeste(await solicitarRecuperacao(email));
       setPasso(2);
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Não foi possível enviar o código.");
+    } finally {
+      setEnviando(false);
     }
   };
 
@@ -91,13 +94,13 @@ export default function FormRecuperarSenha() {
             placeholder="voce@exemplo.com"
           />
           {erro && <Aviso tipo="erro">{erro}</Aviso>}
-          <button type="submit" className={botaoPrimario}>
+          <button type="submit" disabled={enviando} className={botaoPrimario}>
             Enviar código
           </button>
         </form>
       ) : (
         <form onSubmit={salvarSenha} noValidate className="mt-4 grid gap-3">
-          {/* Sem o banco não há envio de e-mail: o código aparece aqui para testar o fluxo */}
+          {/* Ainda não há envio de e-mail: rodando no computador, o código aparece aqui */}
           <div className="rounded-md border-2 border-dashed border-detalhes bg-detalhes/10 px-4 py-3 text-sm">
             <p className="font-semibold">Modo de teste (sem envio de e-mail)</p>
             <p className="mt-0.5 text-tinta-suave">

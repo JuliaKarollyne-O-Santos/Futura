@@ -5,7 +5,7 @@ import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import ExigirLogin from "@/components/ui/ExigirLogin";
 import { botaoPrimario } from "@/components/ui/formulario";
-import { matricular } from "@/lib/banco-local";
+import { avisarErro, matricular } from "@/lib/banco";
 import { useCursoAluno } from "@/lib/use-curso-aluno";
 import type { CursoCompleto } from "@/types/curso";
 
@@ -43,7 +43,7 @@ function Conteudo({
           atividades. É gratuito.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <button type="button" onClick={() => matricular(curso.id)} className={botaoPrimario}>
+          <button type="button" onClick={() => matricular(curso.id).catch(avisarErro)} className={botaoPrimario}>
             Matricular-se agora
           </button>
           <Link href={`/cursos/${curso.id}`} className="rounded-md px-5 py-3.5 font-bold text-primaria hover:underline">

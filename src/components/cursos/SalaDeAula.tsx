@@ -7,7 +7,7 @@ import ExigirMatricula from "@/components/cursos/ExigirMatricula";
 import NavegacaoCurso, { itensDoCurso } from "@/components/cursos/NavegacaoCurso";
 import PlayerVideo from "@/components/cursos/PlayerVideo";
 import { botaoSecundario } from "@/components/ui/formulario";
-import { concluirAula, desmarcarAula } from "@/lib/banco-local";
+import { avisarErro, concluirAula, desmarcarAula } from "@/lib/banco";
 import type { CursoCompleto } from "@/types/curso";
 
 export default function SalaDeAula({ curso, aulaId }: { curso: CursoCompleto; aulaId: number }) {
@@ -80,7 +80,7 @@ export default function SalaDeAula({ curso, aulaId }: { curso: CursoCompleto; au
                     </span>
                     <button
                       type="button"
-                      onClick={() => desmarcarAula(aula.id)}
+                      onClick={() => desmarcarAula(aula.id).catch(avisarErro)}
                       className="inline-flex items-center gap-1.5 text-sm font-semibold text-tinta-suave hover:text-tinta hover:underline"
                     >
                       <RotateCcw className="h-4 w-4" aria-hidden="true" />
@@ -88,7 +88,7 @@ export default function SalaDeAula({ curso, aulaId }: { curso: CursoCompleto; au
                     </button>
                   </>
                 ) : (
-                  <button type="button" onClick={() => concluirAula(curso.id, aula.id)} className={botaoSecundario}>
+                  <button type="button" onClick={() => concluirAula(curso.id, aula.id).catch(avisarErro)} className={botaoSecundario}>
                     <Check className="h-5 w-5" aria-hidden="true" />
                     Marcar como concluída
                   </button>
@@ -115,7 +115,7 @@ export default function SalaDeAula({ curso, aulaId }: { curso: CursoCompleto; au
                     href={proximo.href}
                     onClick={() => {
                       // Seguir em frente também conta como concluir a aula
-                      if (!concluida) concluirAula(curso.id, aula.id);
+                      if (!concluida) concluirAula(curso.id, aula.id).catch(avisarErro);
                     }}
                     className="group rounded-md border-2 border-secundaria/30 bg-secundaria/6 p-4 text-right hover:border-secundaria"
                   >

@@ -7,7 +7,7 @@ import { Award, CircleCheck, Infinity as Infinito, ListChecks, Smartphone } from
 import BarraProgresso from "@/components/cursos/BarraProgresso";
 import { visualCategoria } from "@/components/inicio/CursoCard";
 import { botaoPrimario, botaoSecundario } from "@/components/ui/formulario";
-import { matricular } from "@/lib/banco-local";
+import { avisarErro, matricular } from "@/lib/banco";
 import { todasAsAulas } from "@/lib/catalogo";
 import { hrefAula } from "@/lib/progresso";
 import { useCursoAluno } from "@/lib/use-curso-aluno";
@@ -28,14 +28,20 @@ export default function PainelMatricula({ curso }: { curso: CursoCompleto }) {
   const primeiraAula = todasAsAulas(curso)[0]?.aula;
   const voltar = encodeURIComponent(`/cursos/${curso.id}`);
 
-  const fazerMatricula = () => {
+  const fazerMatricula = async () => {
     if (!usuario) {
       router.push(`/login?voltar=${voltar}`);
       return;
     }
     setEnviando(true);
-    matricular(curso.id);
-    if (primeiraAula) router.push(hrefAula(curso.id, primeiraAula.id));
+    try {
+      await matricular(curso.id);
+      if (primeiraAula) router.push(hrefAula(curso.id, primeiraAula.id));
+    } catch (erro) {
+      avisarErro(erro);
+    } finally {
+      setEnviando(false);
+    }
   };
 
   return (

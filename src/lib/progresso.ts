@@ -1,4 +1,4 @@
-import type { BancoLocal } from "@/lib/banco-local";
+import type { Banco } from "@/lib/banco";
 import type { CursoCompleto } from "@/types/curso";
 
 export type ProximoPasso = { tipo: "aula" | "atividade"; id: number; titulo: string; href: string };
@@ -28,7 +28,7 @@ export function hrefAtividade(cursoId: number, atividadeId: number) {
 // Calcula o andamento do aluno no curso. Também diz qual é o próximo passo
 // (a primeira aula não concluída ou atividade não aprovada, na ordem dos módulos).
 export function calcularProgresso(
-  banco: Pick<BancoLocal, "progresso_aula" | "progresso_atividade">,
+  banco: Pick<Banco, "progresso_aula" | "progresso_atividade">,
   usuarioId: string,
   curso: CursoCompleto
 ): ProgressoCurso {

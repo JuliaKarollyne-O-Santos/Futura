@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Aviso } from "@/components/ui/formulario";
-import { entrarComProvedor, type Provedor } from "@/lib/banco-local";
+import { entrarComProvedor, type Provedor } from "@/lib/banco";
 
 // Botões "Google" e "Facebook" + a linha "ou" que separa do formulário de e-mail
 export default function BotoesSociais({ textoDivisor }: { textoDivisor: string }) {

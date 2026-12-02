@@ -1,4 +1,4 @@
-import { useSessao } from "@/lib/banco-local";
+import { useSessao } from "@/lib/banco";
 import { calcularProgresso } from "@/lib/progresso";
 import type { CursoCompleto } from "@/types/curso";
 

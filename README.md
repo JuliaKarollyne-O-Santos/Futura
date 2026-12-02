@@ -1,14 +1,12 @@
-# <img src="public/futura-f.png" width="35" height="65" style="margin-right:3px;"/>utura
+# Futura
 
-<!-- A imagem acima substitui a letra "F" do nome. Salve o arquivo da letra em public/futura-f.png
-     (ou troque o caminho no src). Ajuste width e height se a imagem tiver outra proporção. -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/img/logo/futura-logo-fundo-escuro.png">
+  <img src="public/img/logo/futura-logo.png" alt="Futura, ensino a distância" width="320">
+</picture>
 
-<<<<<<< HEAD
-Futura é uma plataforma de ensino a distância em que o aluno se matricula em cursos, assiste às aulas no próprio ritmo, faz atividades corrigidas automaticamente e recebe um certificado em PDF ao concluir.
-=======
 Futura é uma plataforma de ensino a distância (EaD) em que o aluno se matricula em cursos, assiste às aulas no próprio ritmo, faz atividades corrigidas automaticamente e recebe um certificado em PDF ao concluir.
->>>>>>> 9bd7566427c41f1e73a5166b7f2bfdc54694a287
-Os professores criam os cursos, organizam o conteúdo em módulos e aulas e cadastram as atividades. Depois disso, a plataforma funciona sozinha, 24 horas por dia.
+A proposta é que os professores criem os cursos e a plataforma funcione sozinha, 24 horas por dia. O painel do professor ainda está no [planejamento](#próximos-passos).
 
 O mascote da plataforma é o **Otto**, um polvo que acompanha o aluno em toda a jornada: dá as boas-vindas, comemora cada aula concluída e entrega o certificado no final.
 
@@ -26,20 +24,27 @@ A Futura está alinhada aos seguintes Objetivos de Desenvolvimento Sustentável 
 
 ## Como Rodar o Projeto
 
+É preciso ter o **Node.js 24** e um banco de dados no [Neon](https://neon.tech) com as tabelas do [modelo de dados](#modelo-de-dados) já criadas.
+
 1. Abra o terminal na pasta raiz do repositório e instale as dependências:
 
 ```bash
 npm install
 ```
 
-2. Crie um arquivo `.env.local` na raiz do projeto e adicione as suas credenciais do Supabase:
+2. Crie um arquivo `.env.local` na raiz do projeto com o endereço do banco (copie do painel do Neon e use `sslmode=verify-full`):
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=sua_url_do_supabase_aqui
-NEXT_PUBLIC_SUPABASE_ANON_KEY=sua_chave_anon_do_supabase_aqui
+DATABASE_URL="postgresql://usuario:senha@servidor.neon.tech/neondb?sslmode=verify-full"
 ```
 
-3. No painel do Supabase, abra o **SQL Editor** e execute os arquivos da pasta `supabase/migrations` para criar as tabelas.
+O `.env.local` guarda a senha do banco e não deve ir para o Git.
+
+3. Prepare o banco. O comando cria as colunas e tabelas de apoio e copia o catálogo de cursos para o Neon:
+
+```bash
+npm run banco
+```
 
 4. Inicie o servidor de desenvolvimento:
 
@@ -53,100 +58,73 @@ Acesse `http://localhost:3000` no seu navegador para visualizar.
 
 ### Autenticação e Usuários
 
-* Cadastro de usuários
-* Login seguro com Supabase Auth
-* Controle de acesso por papel: **Aluno** e **Professor**
+* Cadastro com nome, e-mail, CPF e senha
+* Login com sessão guardada em cookie protegido; as senhas são gravadas com hash (scrypt)
+* Recuperação de senha por código, por enquanto só no ambiente de desenvolvimento
 
 ### Catálogo de Cursos
 
 * Página inicial com os cursos em destaque
+* Busca, filtros por área e nível e trilhas de estudo
 * Página de cada curso com descrição, carga horária, módulos e aulas
-* Matrícula do aluno no curso
+* Matrícula gratuita
 
-### Aulas
+### Aulas e Atividades
 
-* Player de vídeo e aulas em texto
-* Lista de aulas do módulo ao lado do conteúdo
+* Aulas em vídeo e em texto
 * Botão para marcar a aula como concluída
-
-### Atividades
-
 * Atividades de múltipla escolha ao fim de cada módulo
-* Correção automática, com a nota mostrada na hora
-* Comparação com a nota mínima exigida pela atividade
+* Correção automática no servidor, com a nota mostrada na hora
 
 ### Progresso e Certificação
 
 * Barra de progresso de cada curso em **Meus cursos**
-* Histórico de aulas concluídas e de tentativas nas atividades
-* Emissão automática do certificado em PDF quando o aluno conclui todas as aulas e atinge a nota mínima em todas as atividades
+* Histórico das tentativas nas atividades
+* Certificado em PDF quando o aluno conclui todas as aulas e atinge a nota mínima em todas as atividades
+* Página pública para validar o certificado pelo código (para testar, use `FUT-DEMO-2026`)
 
-### Painel do Professor
+### Outras Páginas
 
-* Criação de cursos, módulos e aulas
-* Upload de vídeos
-* Cadastro de atividades, questões e alternativas
-* Lista de alunos matriculados
+* Central de ajuda, contato e proposta para ser professor
+* Opções de acessibilidade (tamanho da fonte, contraste, entre outras)
 
-### Pagamentos
+## Próximos Passos
 
-* Compra do curso com aprovação simulada
-* A venda aprovada gera o evento `VendaAprovada`, que libera a matrícula automaticamente
+* Painel do professor para criar cursos, módulos, aulas e atividades
+* Upload e entrega dos vídeos
+* Envio de e-mail na recuperação de senha
+* Login com Google e Facebook
+* Pagamentos com aprovação simulada
+* Evolução para microsserviços orientados a eventos
 
 ## Arquitetura
 
-A plataforma segue uma arquitetura de **microsserviços orientada a eventos**, organizada em camadas:
+Hoje a plataforma é uma única aplicação Next.js, organizada em camadas:
 
-| Camada | Responsabilidade | Tecnologia |
+| Camada | Responsabilidade | Onde fica |
 |---|---|---|
-| 1. Apresentação | Interface usada por alunos e professores | Next.js, React, Tailwind CSS, TypeScript |
-| 2. API Gateway | Porta de entrada única das requisições | Next.js API Routes / Server Actions |
-| 3. Microsserviços | Regras de negócio separadas por domínio | Node.js / TypeScript |
-| 4. Mensageria | Comunicação assíncrona entre serviços | Barramento de eventos (RabbitMQ previsto) |
-| 5. Persistência | Banco de dados, autenticação e cache | Supabase (PostgreSQL e Auth), Redis previsto |
-| 6. Mídia | Armazenamento e entrega dos vídeos | Supabase Storage, FFmpeg (HLS), Cloudflare CDN |
-
-### Microsserviços
-
-Cada serviço fica em uma pasta própria dentro de `src/services` e pode ser separado em um microsserviço independente:
-
-* **Auth:** cadastro, login e papéis de acesso
-* **Catálogo:** cursos, módulos, aulas e trilhas
-* **Progresso:** aulas concluídas, notas e certificados
-* **Mídia:** upload e entrega dos vídeos
-* **Comunicação:** avisos e notificações aos alunos
-* **Pagamentos:** compras e liberação dos cursos
+| Apresentação | Páginas e componentes | `src/app` e `src/components` |
+| Ações do servidor | Porta de entrada das operações, com validação dos dados | `src/lib/acoes.ts` |
+| Regras e acesso aos dados | Sessão, senhas, progresso e certificados | `src/lib/servidor` |
+| Persistência | Banco PostgreSQL | Neon |
 
 ### Estrutura de Pastas
 
 ```
 futura-ead/
-├── src/
-│   ├── app/              # Páginas do site e rotas da API
-│   ├── services/         # Microsserviços (auth, catalogo, progresso, midia, comunicacao, pagamentos)
-│   ├── events/           # Barramento de eventos
-│   ├── lib/              # Conexão com Supabase e funções auxiliares
-│   ├── components/       # Componentes reutilizáveis (Otto, cartões, cabeçalho…)
-│   └── types/            # Tipos TypeScript das tabelas
-├── supabase/migrations/  # Scripts SQL do banco de dados
-├── docs/                 # Diagramas e relatório
-└── public/               # Imagens e ícones
+├── db/                   # Script que prepara o banco (npm run banco)
+├── public/               # Imagens e ícones
+└── src/
+    ├── app/              # Páginas do site
+    ├── components/       # Componentes reutilizáveis
+    ├── lib/              # Catálogo, ações e funções auxiliares
+    │   └── servidor/     # Conexão com o Neon, sessão e consultas
+    └── types/            # Tipos TypeScript
 ```
 
-## Dados temporários (antes do banco)
+### Conteúdo dos Cursos
 
-Enquanto o Supabase não está conectado, o site já funciona de ponta a ponta com dados locais:
-
-* `src/lib/catalogo.ts`: cursos, módulos, aulas, atividades, questões e alternativas de exemplo. Para usar o banco, troque as funções do fim do arquivo (`listarCursos`, `buscarCurso`, `filtrarCursos`) por consultas às tabelas.
-* `src/lib/banco-local.ts`: usuários, sessão, matrículas, progresso, tentativas, certificados, mensagens de contato e propostas de professor, guardados no `localStorage` do navegador. Para usar o banco, reescreva as funções exportadas (`cadastrar`, `entrar`, `matricular`, `concluirAula`, `registrarTentativa`, `validarCertificado`…) com o Supabase. As telas só usam essas funções e o hook `useBanco()`.
-* `src/lib/certificado-pdf.ts`: gera o certificado em PDF com o pdf-lib.
-
-Para testar a validação sem concluir um curso, use o código `FUT-DEMO-2026` em **Validar certificado**.
-
-Dependem do Supabase Auth e ficam prontos quando o banco for conectado (os pontos a trocar estão comentados em `banco-local.ts`):
-
-* **Entrar com Google ou Facebook:** hoje os botões avisam que o recurso será liberado com o banco.
-* **Esqueci minha senha:** sem envio de e-mail, o código de 6 números aparece na própria tela ("modo de teste").
+Os cursos exibidos no site vêm de `src/lib/catalogo.ts`. Depois de editar esse arquivo, rode `npm run banco` para copiar as mudanças para o Neon. Alterar os cursos direto no banco não muda o site.
 
 ## Modelo de Dados
 
@@ -155,14 +133,17 @@ Dependem do Supabase Auth e ficam prontos quando o banco for conectado (os ponto
 * **Curso:** nome, descrição e carga horária
 * **Módulo:** divide o curso em partes, com nome e ordem
 * **Aula:** título, tipo de mídia, URL do vídeo e texto
-* **Usuário:** nome, e-mail, senha e papel (aluno ou professor)
+* **Usuário:** nome, e-mail, CPF, hash da senha e papel (aluno, professor ou administrador)
 * **Matrícula:** liga o aluno ao curso, com data de início e status (Ativo, Concluído, Cancelado)
 * **Atividade:** bloco de exercícios do módulo, com título e nota mínima
 * **Questão:** enunciado e tipo de questão
 * **Alternativa:** texto e indicação de alternativa correta
 * **Progresso_Aula:** registra as aulas concluídas pelo aluno
 * **Progresso_Atividade:** registra a nota obtida e a data de cada tentativa
-* **Certificação:** data de emissão e link do PDF do certificado
+* **Certificação:** código de validação, data de emissão e dados do aluno e do curso
+* **Pagamento:** valor e situação da compra de um curso (ainda não usado pelo site)
+
+O banco também tem tabelas de apoio: `sessao`, `recuperacao_senha`, `mensagem_contato` e `candidatura_professor`.
 
 ### Relacionamentos
 
@@ -190,10 +171,8 @@ Dependem do Supabase Auth e ficam prontos quando o banco for conectado (os ponto
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" alt="React" title="React" width="40" height="40"/>&nbsp;&nbsp;&nbsp;
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" alt="TypeScript" title="TypeScript" width="40" height="40"/>&nbsp;&nbsp;&nbsp;
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg" alt="Tailwind CSS" title="Tailwind CSS" width="40" height="40"/>&nbsp;&nbsp;&nbsp;
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/supabase/supabase-original.svg" alt="Supabase" title="Supabase" width="40" height="40"/>&nbsp;&nbsp;&nbsp;
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg" alt="PostgreSQL" title="PostgreSQL" width="40" height="40"/>&nbsp;&nbsp;&nbsp;
-  <img src="https://cdn.simpleicons.org/lucide" alt="Lucide" title="Lucide" width="40" height="40"/>&nbsp;&nbsp;&nbsp;
-  <img src="https://cdn.simpleicons.org/vercel/8B949E" alt="Vercel" title="Vercel" width="40" height="40"/>
+  <img src="https://cdn.simpleicons.org/lucide" alt="Lucide" title="Lucide" width="40" height="40"/>
 </p>
 
 ### Front-end
@@ -205,17 +184,14 @@ Dependem do Supabase Auth e ficam prontos quando o banco for conectado (os ponto
 
 ### Banco de Dados e Backend
 
-* **Supabase:** autenticação, banco de dados PostgreSQL e armazenamento dos vídeos
-* **Next.js API Routes:** API Gateway da plataforma
-
-### Hospedagem
-
-* **Vercel:** hospedagem do site
+* **Neon:** banco de dados PostgreSQL na nuvem
+* **Next.js Server Actions:** operações executadas no servidor
 
 ### Bibliotecas
 
-* **Supabase JS** e **Supabase SSR:** conexão com o banco de dados e com a autenticação
+* **pg:** conexão com o banco de dados
 * **pdf-lib:** geração dos certificados em PDF
+* **hls.js:** reprodução de vídeos em HLS
 * **Lucide React:** ícones do site
 
 ## Público-Alvo
@@ -233,27 +209,23 @@ Dependem do Supabase Auth e ficam prontos quando o banco for conectado (os ponto
 * Player de Aulas
 * Atividades
 * Certificados
-* Painel do Professor
 
 ## Equipe
-
-<!-- Complete com os integrantes do grupo, ou deixe só o seu nome se o projeto for individual. -->
 
 | Integrante | Função | GitHub |
 |---|---|---|
 | **Julia Santos** | Desenvolvedora Full Stack | [@JuliaKarollyne-O-Santos](https://github.com/JuliaKarollyne-O-Santos) |
+| **Ana Clara Pereira** | Desenvolvedora Full Stack | [@AnaClara-S-Pereira](https://github.com/AnaClara-S-Pereira) |
 
-- **Orientador: [nome do professor]**
+- **Orientador: Wagner Luís dos Santos**
 
 ## Projeto Acadêmico
 
-Projeto acadêmico desenvolvido na **Fatec Taubaté (Faculdade de Tecnologia de Taubaté)**, na disciplina de **[nome da disciplina]**, para fins de estudo e avaliação.
+Projeto acadêmico desenvolvido na **Fatec Taubaté (Faculdade de Tecnologia de Taubaté)**, na disciplina de **Técnicas Avançadas de Programação Web e Mobile**, para fins de estudo e avaliação.
 
 O projeto foi desenvolvido para aplicação de:
 
 * Desenvolvimento Web
 * Banco de Dados (MER/DER)
-* Arquitetura de Microsserviços
-* Arquitetura Orientada a Eventos
-* Streaming de Vídeo
+* Arquitetura em Camadas
 * Interface Responsiva
