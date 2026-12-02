@@ -3,7 +3,11 @@
 <!-- A imagem acima substitui a letra "F" do nome. Salve o arquivo da letra em public/futura-f.png
      (ou troque o caminho no src). Ajuste width e height se a imagem tiver outra proporção. -->
 
+<<<<<<< HEAD
 Futura é uma plataforma de ensino a distância em que o aluno se matricula em cursos, assiste às aulas no próprio ritmo, faz atividades corrigidas automaticamente e recebe um certificado em PDF ao concluir.
+=======
+Futura é uma plataforma de ensino a distância (EaD) em que o aluno se matricula em cursos, assiste às aulas no próprio ritmo, faz atividades corrigidas automaticamente e recebe um certificado em PDF ao concluir.
+>>>>>>> 9bd7566427c41f1e73a5166b7f2bfdc54694a287
 Os professores criam os cursos, organizam o conteúdo em módulos e aulas e cadastram as atividades. Depois disso, a plataforma funciona sozinha, 24 horas por dia.
 
 O mascote da plataforma é o **Otto**, um polvo que acompanha o aluno em toda a jornada: dá as boas-vindas, comemora cada aula concluída e entrega o certificado no final.
