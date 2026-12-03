@@ -15,8 +15,6 @@ export type * from "@/types/banco";
 // Lado do navegador do banco de dados. Os dados ficam no Neon; aqui fica só uma cópia
 // na memória do que pertence ao usuário logado, atualizada a cada ação.
 
-export type Provedor = "google" | "facebook";
-
 const VAZIO: Banco = {
   usuarios: [],
   sessao: null,
@@ -97,10 +95,8 @@ export const entrar = (email: string, senha: string) => aplicar(acoes.acaoEntrar
 
 export const sair = () => aplicar(acoes.acaoSair()).catch(avisarErro);
 
-export async function entrarComProvedor(provedor: Provedor): Promise<never> {
-  const nome = provedor === "google" ? "Google" : "Facebook";
-  throw new Error(`O login com ${nome} ainda não está disponível. Por enquanto, use e-mail e senha.`);
-}
+/** Recebe o token que o Google entregou no navegador (ver BotoesSociais) */
+export const entrarComGoogle = (token: string) => aplicar(acoes.acaoEntrarComGoogle(token));
 
 export const solicitarRecuperacao = async (email: string) => abrir(await acoes.acaoSolicitarRecuperacao(email));
 

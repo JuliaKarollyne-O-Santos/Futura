@@ -1,41 +1,119 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Aviso } from "@/components/ui/formulario";
-import { entrarComProvedor, type Provedor } from "@/lib/banco";
+import { entrarComGoogle } from "@/lib/banco";
+import { destinoSeguro } from "@/lib/destino";
 
-// Botões "Google" e "Facebook" + a linha "ou" que separa do formulário de e-mail
-export default function BotoesSociais({ textoDivisor }: { textoDivisor: string }) {
-  const [aviso, setAviso] = useState("");
-  const [carregando, setCarregando] = useState<Provedor | null>(null);
+const ID_GOOGLE = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+const SCRIPT_GOOGLE = "https://accounts.google.com/gsi/client";
 
-  const entrar = async (provedor: Provedor) => {
-    setCarregando(provedor);
-    setAviso("");
-    try {
-      await entrarComProvedor(provedor);
-    } catch (e) {
-      setAviso(e instanceof Error ? e.message : "Não foi possível entrar.");
-    } finally {
-      setCarregando(null);
-    }
+// Partes da biblioteca do Google (Google Identity Services) usadas aqui
+type ClienteToken = { requestAccessToken: () => void };
+type RespostaToken = { access_token?: string; error?: string };
+type Google = {
+  accounts: {
+    oauth2: {
+      initTokenClient: (config: {
+        client_id: string;
+        scope: string;
+        callback: (resposta: RespostaToken) => void;
+        error_callback?: (erro: { type?: string }) => void;
+      }) => ClienteToken;
+    };
   };
+};
 
-  const classe =
-    "flex items-center justify-center gap-2 rounded-md border-[1.5px] border-borda bg-white px-3 py-2 text-sm font-semibold text-tinta transition-colors hover:border-tinta-suave hover:bg-[#f7f6fa] disabled:opacity-60";
+/** Carrega o script do Google uma vez só, mesmo que o componente apareça várias vezes */
+let carregandoScript: Promise<Google> | null = null;
+function carregarGoogle(): Promise<Google> {
+  carregandoScript ??= new Promise<Google>((ok, falha) => {
+    const script = document.createElement("script");
+    script.src = SCRIPT_GOOGLE;
+    script.async = true;
+    script.onload = () => ok((window as unknown as { google: Google }).google);
+    script.onerror = () => {
+      carregandoScript = null;
+      falha(new Error("Não foi possível carregar o login do Google. Confira a internet."));
+    };
+    document.head.appendChild(script);
+  });
+  return carregandoScript;
+}
+
+// Botão "Continuar com o Google" + a linha "ou" que separa do formulário de e-mail
+export default function BotoesSociais({ textoDivisor }: { textoDivisor: string }) {
+  const router = useRouter();
+  const destino = destinoSeguro(useSearchParams().get("voltar"));
+  const [aviso, setAviso] = useState("");
+  const [carregando, setCarregando] = useState(false);
+  const clienteGoogle = useRef<ClienteToken | null>(null);
+
+  // Quando o Google devolve o token, o servidor confere e abre a sessão
+  const aoResponderGoogle = useRef<(resposta: RespostaToken) => void>(() => {});
+  useEffect(() => {
+    aoResponderGoogle.current = async (resposta) => {
+      if (!resposta.access_token) {
+        setAviso("O login com Google foi cancelado.");
+        setCarregando(false);
+        return;
+      }
+      try {
+        await entrarComGoogle(resposta.access_token);
+        router.push(destino);
+      } catch (e) {
+        setAviso(e instanceof Error ? e.message : "Não foi possível entrar com o Google.");
+        setCarregando(false);
+      }
+    };
+  });
+
+  // Prepara o Google assim que a tela abre: a janela de login precisa abrir já no clique,
+  // senão o navegador a trata como pop-up indesejado e bloqueia
+  useEffect(() => {
+    if (!ID_GOOGLE) return;
+    carregarGoogle()
+      .then((google) => {
+        clienteGoogle.current = google.accounts.oauth2.initTokenClient({
+          client_id: ID_GOOGLE,
+          scope: "openid email profile",
+          callback: (resposta) => aoResponderGoogle.current(resposta),
+          error_callback: () => {
+            setAviso("A janela do Google foi fechada antes de terminar.");
+            setCarregando(false);
+          },
+        });
+      })
+      .catch(() => {});
+  }, []);
+
+  const entrarGoogle = () => {
+    setAviso("");
+    if (!ID_GOOGLE) {
+      setAviso("O login com Google ainda não foi configurado.");
+      return;
+    }
+    if (!clienteGoogle.current) {
+      setAviso("O login do Google ainda está carregando. Tente de novo em alguns segundos.");
+      carregarGoogle().catch((e: Error) => setAviso(e.message));
+      return;
+    }
+    setCarregando(true);
+    clienteGoogle.current.requestAccessToken();
+  };
 
   return (
     <div>
-      <div className="grid grid-cols-2 gap-3">
-        <button type="button" onClick={() => entrar("google")} disabled={carregando !== null} className={classe}>
-          <IconeGoogle />
-          Google
-        </button>
-        <button type="button" onClick={() => entrar("facebook")} disabled={carregando !== null} className={classe}>
-          <IconeFacebook />
-          Facebook
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={entrarGoogle}
+        disabled={carregando}
+        className="flex w-full items-center justify-center gap-2 rounded-md border-[1.5px] border-borda bg-white px-3 py-2 text-sm font-semibold text-tinta transition-colors hover:border-tinta-suave hover:bg-[#f7f6fa] disabled:opacity-60"
+      >
+        <IconeGoogle />
+        {carregando ? "Entrando…" : "Continuar com o Google"}
+      </button>
 
       {aviso && (
         <div className="mt-3">
@@ -59,17 +137,6 @@ function IconeGoogle() {
       <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
       <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
       <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
-    </svg>
-  );
-}
-
-function IconeFacebook() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" aria-hidden="true">
-      <path
-        fill="#1877F2"
-        d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.5h-2.8V24C19.62 23.1 24 18.1 24 12.07"
-      />
     </svg>
   );
 }

@@ -122,6 +122,62 @@ export async function acaoEntrar(endereco: string, segredo: string): Promise<Res
   });
 }
 
+/**
+ * Login com Google. O navegador recebe do Google um token de acesso e o manda para cá;
+ * o servidor pergunta ao próprio Google de quem é o token antes de abrir a sessão.
+ * Depois entra na conta do e-mail ou cria uma (ver entrarPorEmailConfirmado).
+ */
+export async function acaoEntrarComGoogle(token: string): Promise<Resultado<Banco>> {
+  return responder(async () => {
+    const idCliente = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+    if (!idCliente) throw new ErroDoUsuario("O login com Google ainda não foi configurado.");
+    const acesso = texto(token, 4096);
+    const invalido = new ErroDoUsuario("Não foi possível confirmar sua conta Google. Tente de novo.");
+
+    // O token precisa ter sido emitido para o Futura, e não para outro site
+    const respostaToken = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(acesso)}`,
+      { cache: "no-store" }
+    );
+    if (!respostaToken.ok) throw invalido;
+    const infoToken = (await respostaToken.json()) as { aud?: string };
+    if (infoToken.aud !== idCliente) throw invalido;
+
+    const respostaPerfil = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+      headers: { Authorization: `Bearer ${acesso}` },
+      cache: "no-store",
+    });
+    if (!respostaPerfil.ok) throw invalido;
+    const perfil = (await respostaPerfil.json()) as { email?: string; email_verified?: boolean; name?: string };
+    if (!perfil.email || perfil.email_verified !== true) {
+      throw new ErroDoUsuario("Sua conta Google não tem um e-mail confirmado.");
+    }
+
+    return entrarPorEmailConfirmado(perfil.email, perfil.name);
+  });
+}
+
+/**
+ * Para logins em que o Google já confirmou o e-mail: entra na conta com esse e-mail ou,
+ * se não existir, cria uma conta sem senha (a pessoa pode criar uma depois em
+ * "Esqueci minha senha").
+ */
+async function entrarPorEmailConfirmado(enderecoBruto: string, nomeBruto?: string): Promise<Banco> {
+  const endereco = email(enderecoBruto);
+  const nome = (nomeBruto?.trim() || endereco.split("@")[0]).slice(0, 120);
+  let [u] = await consultar<{ id: number }>("select id from usuario where lower(email) = $1", [endereco]);
+  if (!u) {
+    // "sem-login" não é um hash válido, então ninguém entra nesta conta com senha até criar uma
+    [u] = await consultar<{ id: number }>(
+      `insert into usuario (nome, email, senha_hash) values ($1, $2, 'sem-login')
+       on conflict (email) do update set email = excluded.email returning id`,
+      [nome, endereco]
+    );
+  }
+  await abrirSessao(u.id);
+  return montarBanco(u.id);
+}
+
 export async function acaoSair(): Promise<Resultado<Banco>> {
   return responder(async () => {
     await fecharSessao();
